@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rent Tier Navigator 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-strong: #0b1221;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --positive: #10b981;
+      --alert: #f59e0b;
+      --accent: #1d4ed8;
+      --spot: rgba(16, 185, 129, 0.15);
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      flex: 0 0 220px;
+      background: var(--panel-strong);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .sidebar h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-mark {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--positive);
+    }
+
+    .brand-subtitle {
+      color: var(--muted);
+      margin-top: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+    }
+
+    .nav-link.active,
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .sidebar-footer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .content-area {
+      flex: 1;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .view-section {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    .main-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .main-header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 0.78rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .subtext {
+      color: var(--muted);
+      margin: 0.35rem 0 0;
+      max-width: 480px;
+      line-height: 1.4;
+    }
+
+    .state-switcher {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .state-switcher select {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.65rem;
+      font-size: 1rem;
+    }
+
+    .key-markets {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .key-market-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .key-market-button {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: transparent;
+      color: var(--muted);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .key-market-button.active {
+      border-color: rgba(16, 185, 129, 0.8);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--text);
+    }
+
+    .state-search {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+
+    .state-search input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.65rem;
+      font-size: 0.9rem;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .metric-card {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      animation: float 6s ease-in-out infinite;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 1rem;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.4), rgba(249, 158, 11, 0.2));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .metric-card:hover::after {
+      opacity: 1;
+    }
+
+    .metric-icon {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.9rem;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      margin-bottom: 0.8rem;
+      color: var(--positive);
+    }
+
+    .metric-label {
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .metric-value {
+      margin: 0.35rem 0;
+      font-size: 1.65rem;
+      font-weight: 600;
+    }
+
+    .metric-footnote {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      padding: 1.35rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .tier-calculator {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .tier-calculator label {
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tier-calculator input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: #0c1220;
+      color: var(--text);
+      font-size: 1.1rem;
+    }
+
+    .tier-result {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 0.85rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .tier-result strong {
+      display: block;
+      font-size: 1.4rem;
+    }
+
+    .tier-verdict {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .target-table table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .target-table th,
+    .target-table td {
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    .target-table thead {
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .target-table tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .target-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .benchmark {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .benchmark-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .benchmark-row strong {
+      font-size: 1.3rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      overflow: hidden;
+      height: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.4s ease;
+    }
+
+    .progress-fill.state {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.85), rgba(16, 185, 129, 0.5));
+    }
+
+    .progress-fill.national {
+      background: rgba(249, 158, 11, 0.6);
+    }
+
+    .benchmark-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sentiment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .state-badge {
+      border: 1px solid transparent;
+      border-radius: 0.9rem;
+      padding: 0.6rem 0.9rem;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text);
+      font-size: 0.85rem;
+      min-width: 160px;
+      cursor: pointer;
+      transition: border 0.2s, transform 0.2s, background 0.2s;
+      display: inline-flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+
+    .state-badge strong {
+      font-size: 1rem;
+    }
+
+    .state-badge span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .state-badge.positive {
+      border-color: rgba(16, 185, 129, 0.7);
+    }
+
+    .state-badge.neutral {
+      border-color: rgba(30, 64, 175, 0.7);
+    }
+
+    .state-badge.alert {
+      border-color: rgba(245, 158, 11, 0.7);
+    }
+
+    .map-visual {
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      min-height: 220px;
+      background: radial-gradient(circle at 30% 30%, rgba(16, 185, 129, 0.25), transparent 50%), linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(30, 58, 138, 0.95));
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .map-point {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      position: absolute;
+      display: grid;
+      place-items: center;
+      font-size: 0.65rem;
+      color: var(--text);
+      transform: translate(-50%, -50%);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .map-point span {
+      font-weight: 600;
+      letter-spacing: 0.15em;
+    }
+
+    .map-point.active {
+      background: var(--positive);
+      border-color: rgba(16, 185, 129, 0.8);
+      transform: translate(-50%, -50%) scale(1.25);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+    }
+
+    .map-legend {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 0.45rem;
+      background: var(--positive);
+    }
+
+    .legend-dot.alt {
+      background: var(--accent);
+    }
+
+    .map-list {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 0;
+      display: grid;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .map-list li {
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .map-list li strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .underwriting-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+
+    .underwriting-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .underwriting-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .underwriting-entry input {
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .underwriting-summary {
+      gap: 0.4rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .underwriting-scenarios {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+    }
+
+    .scenario-chip {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: var(--muted);
+      padding: 0.45rem 1rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .scenario-chip.active {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--text);
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .toggle-button {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: transparent;
+      color: var(--text);
+      padding: 0.35rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s, border 0.2s;
+    }
+
+    .toggle-button.active {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .state-badge.active {
+      background: rgba(16, 185, 129, 0.1);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar {
+        display: none;
+      }
+
+      .content-area {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-mark">Tier Lab</div>
+        <h1>2026 Rent Tier Navigator</h1>
+        <p class="brand-subtitle">Professional Underwriting</p>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#" data-view="dashboardView"><i data-lucide="home"></i>Dashboard</a>
+        <a class="nav-link" href="#" data-view="mapView"><i data-lucide="map"></i>Market Map</a>
+        <a class="nav-link" href="#" data-view="underwritingView"><i data-lucide="scale"></i>Underwriting</a>
+        <a class="nav-link" href="#" data-view="settingsView"><i data-lucide="settings-2"></i>Settings</a>
+      </nav>
+      <div class="sidebar-footer">Prepared for 2026 acquisitions</div>
+    </aside>
+    <main class="content-area">
+      <section id="dashboardView" class="view-section active">
+        <header class="main-header">
+        <div>
+          <p class="eyebrow">2026 State Analytics</p>
+          <h1 id="stateTitle">Wisconsin</h1>
+          <p id="stateInsight" class="subtext">Midwestern affordability is attracting institutional yield.</p>
+        </div>
+        <div class="state-switcher">
+          <label for="stateSelect">Select State</label>
+          <select id="stateSelect"></select>
+        </div>
+        <div class="key-markets">
+          <p class="eyebrow">Key 2026 Markets</p>
+          <div id="keyMarketButtons" class="key-market-list"></div>
+        </div>
+      </header>
+
+      <section class="metrics-grid">
+        <article class="metric-card">
+          <div class="metric-icon"><i data-lucide="dollar-sign"></i></div>
+          <p class="metric-label">Median Rent</p>
+          <p class="metric-value" id="metricMedian">$1,575</p>
+          <p class="metric-footnote">2026 projection</p>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon"><i data-lucide="bar-chart-3"></i></div>
+          <p class="metric-label">Gap vs National</p>
+          <p class="metric-value" id="metricGap">+5.8%</p>
+          <p class="metric-footnote">Above $1,672 benchmark</p>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon"><i data-lucide="activity"></i></div>
+          <p class="metric-label">Sentiment</p>
+          <p class="metric-value" id="stateSentiment">Renter-Friendly</p>
+          <p class="metric-footnote">Confidence: Stable rent growth</p>
+        </article>
+        <article class="metric-card">
+          <div class="metric-icon"><i data-lucide="layers"></i></div>
+          <p class="metric-label">Tier Focus</p>
+          <p class="metric-value" id="metricTierFocus">Mid-tier floor $1,000</p>
+          <p class="metric-footnote">Value-add runway</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="card tier-calculator">
+          <h2>Tier Calculator</h2>
+          <div>
+            <label for="rentInput">Enter monthly rent</label>
+            <input id="rentInput" type="number" min="0" step="25" />
+          </div>
+          <div class="tier-result">
+            <strong id="underwriteTierLabel">Mid-Tier</strong>
+            <p class="tier-verdict" id="underwriteTierVerdict">
+              This property is priced 15% below the Mid-Tier floor, suggesting a value-add opportunity.
+            </p>
+          </div>
+        </article>
+
+        <article class="card target-table">
+          <h2>Target City Table</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Range</th>
+                <th>Target Cities</th>
+              </tr>
+            </thead>
+            <tbody id="targetCities"></tbody>
+          </table>
+        </article>
+
+        <article class="card benchmark">
+          <h2>National Benchmark</h2>
+          <div class="benchmark-row">
+            <p class="muted">State median</p>
+            <strong id="benchmarkStateValue">$1,575</strong>
+            <div class="progress-track">
+              <div id="stateBarFill" class="progress-fill state" style="width: 50%"></div>
+            </div>
+          </div>
+          <div class="benchmark-row">
+            <p class="muted">National median (2026)</p>
+            <strong>$1,672</strong>
+            <div class="progress-track">
+              <div id="nationalBarFill" class="progress-fill national" style="width: 60%"></div>
+            </div>
+          </div>
+          <p id="benchmarkGap" class="benchmark-note">Wisconsin sits 5.8% above the national median.</p>
+        </article>
+
+        <article class="card">
+          <h2>Market Sentiment Badges</h2>
+          <p class="subtext">Tap a badge to load that market.</p>
+          <div class="state-search">
+            <label for="stateFilter">Search states</label>
+            <input id="stateFilter" type="search" placeholder="Type to highlight a state" />
+          </div>
+          <div id="stateBadges" class="sentiment-list"></div>
+        </article>
+      </section>
+    </section>
+
+    <section id="mapView" class="view-section">
+      <article class="card">
+        <h2>Market Map Preview</h2>
+        <div class="map-visual" id="mapVisual">
+          <div class="map-point" data-state="Washington" style="top: 24%; left: 12%;">
+            <span>WA</span>
+          </div>
+          <div class="map-point" data-state="Wyoming" style="top: 44%; left: 30%;">
+            <span>WY</span>
+          </div>
+          <div class="map-point" data-state="Wisconsin" style="top: 40%; left: 48%;">
+            <span>WI</span>
+          </div>
+          <div class="map-point" data-state="Vermont" style="top: 34%; left: 65%;">
+            <span>VT</span>
+          </div>
+          <div class="map-point" data-state="Virginia" style="top: 50%; left: 64%;">
+            <span>VA</span>
+          </div>
+          <div class="map-point" data-state="West Virginia" style="top: 52%; left: 58%;">
+            <span>WV</span>
+          </div>
+          <div class="map-point" data-state="Texas" style="top: 62%; left: 35%;">
+            <span>TX</span>
+          </div>
+          <div class="map-point" data-state="Florida" style="top: 70%; left: 66%;">
+            <span>FL</span>
+          </div>
+          <div class="map-point" data-state="New York" style="top: 34%; left: 70%;">
+            <span>NY</span>
+          </div>
+        </div>
+        <div class="map-legend">
+          <div><span class="legend-dot"></span> Key 2026 markets</div>
+          <div><span class="legend-dot alt"></span> Emerging corridors</div>
+        </div>
+        <ul class="map-list">
+          <li><strong>Seattle</strong><span>Renter concessions ease, but tech corridors still ask for flexibility.</span></li>
+          <li><strong>Madison</strong><span>Mid-tier rents track within 3% of the national median—great for workforce focus.</span></li>
+          <li><strong>Baltimore / Richmond</strong><span>Government and industrial demand keep occupancy tight inside the VA-WV corridor.</span></li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>Supply & Demand Signals</h2>
+        <p class="subtext">Real-time overlays currently displaying research notes.</p>
+        <p>Top deliberations: workforce corridors continue to outperform new luxury supply, while inland secondary cities keep occupancy tight.</p>
+      </article>
+    </section>
+
+    <section id="underwritingView" class="view-section">
+      <article class="card">
+        <h2>Underwriting Readiness</h2>
+        <p class="subtext">Prototype inputs let you test how rent stacks behave versus story ranges.</p>
+        <div class="underwriting-grid">
+          <div class="underwriting-inputs">
+            <label for="underwriteRent">Enter underwriting rent</label>
+            <div class="underwriting-entry">
+              <input id="underwriteRent" type="number" min="0" step="25" />
+              <small id="underwriteFloor">Mid-tier floor awareness</small>
+            </div>
+            <input id="underwriteRange" type="range" min="0" max="4000" step="25" />
+            <p class="muted" id="underwriteRangeHint">Drag the slider to stress-test the asset.</p>
+          </div>
+          <div class="tier-result underwriting-summary">
+            <strong id="tierLabel">Mid-Tier</strong>
+            <p class="tier-verdict" id="tierVerdict">
+              This property is priced 15% below the Mid-Tier floor, suggesting a value-add opportunity.
+            </p>
+            <p class="tier-footnote" id="underwriteTierInfo">0.0% vs state median</p>
+            <p class="tier-footnote" id="underwriteSignal">Scenario: even rent coverage</p>
+          </div>
+        </div>
+        <div class="underwriting-scenarios">
+          <button type="button" class="scenario-chip active">Value-Add</button>
+          <button type="button" class="scenario-chip">Stable Core</button>
+          <button type="button" class="scenario-chip">Premium Stretch</button>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Scenario Notes</h2>
+        <ul class="map-list">
+          <li><strong>Gating</strong><span>Track cap rate trigger points before committing.</span></li>
+          <li><strong>Value-Add</strong><span>15% below Mid-Tier floor suggests repositioning track.</span></li>
+          <li><strong>Luxury</strong><span>Premium rent lines need >25% over national median on average.</span></li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="settingsView" class="view-section">
+      <article class="card">
+        <h2>App Settings</h2>
+        <div class="setting-row">
+          <span>Enable quarterly refresh</span>
+          <button type="button" class="toggle-button active">Enabled</button>
+        </div>
+        <div class="setting-row">
+          <span>Use conservative tiers</span>
+          <button type="button" class="toggle-button">Disabled</button>
+        </div>
+        <div class="setting-row">
+          <span>Notify on supply shock</span>
+          <button type="button" class="toggle-button active">Enabled</button>
+        </div>
+      </article>
+      <article class="card">
+        <h2>View Preferences</h2>
+        <p class="subtext">Change how dashboards respond to manual overrides.</p>
+        <p>We'll wire in full persistence when the backend is live; for now, toggles illustrate the intent.</p>
+      </article>
+    </section>
+    </main>
+  </div>
+
+  <script src="state-data.js" defer></script>
+</body>
+</html>
